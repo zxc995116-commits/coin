@@ -1,0 +1,42 @@
+# 1. Python 編譯暫存與虛擬環境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+
+# 2. 模型權重與訓練資料集（體積大，避免推送失敗或 Repo 過肥）
+*.pt
+*.pth
+*.onnx
+taiwan_coin_final_backup/
+runs/
+weights/
+
+# 3. 資料庫檔案（系統首次啟動會自動建立，不需進版控）
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+*.sqlite
+*.sqlite3
+
+# 4. 使用者上傳與辨識產生的圖片（保留資料夾但忽略圖片）
+static/uploads/original/*
+static/uploads/results/*
+!static/uploads/original/.gitkeep
+!static/uploads/results/.gitkeep
+
+# 5. 環境變數與敏感資訊（如 FLASK_SECRET_KEY）
+.env
+.env.*
+
+# 6. IDE 與 Windows / macOS 系統隱藏檔
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

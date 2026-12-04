@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}辨識結果{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="eyebrow"><i class="bi bi-check2-circle me-1"></i>分析完成</span>
+        <h1 class="page-title mb-1">硬幣辨識結果</h1>
+        <p class="text-muted mb-0">
+            紀錄 #{{ record.id }} · 辨識時間 {{ record.created_at }}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-repeat me-1"></i>重新辨識
+        </a>
+        <a href="{{ url_for('history') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-clock-history me-1"></i>歷史紀錄
+        </a>
+        <button type="button"
+                class="btn btn-outline-danger open-delete-modal"
+                data-record-id="{{ record.id }}"
+                data-record-summary="{{ record.total_coins }} 枚硬幣 · {{ record.total_amount | money }}"
+                data-delete-action="{{ url_for('delete', record_id=record.id) }}">
+            <i class="bi bi-trash me-1"></i>刪除此筆紀錄
+        </button>
+    </div>
+</div>
+
+<section class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card image-card h-100">
+            <div class="card-header bg-white d-flex align-items-center">
+                <i class="bi bi-image me-2 text-primary"></i><strong>原始圖片</strong>
+            </div>
+            <div class="card-body p-3">
+                <img src="{{ url_for('static', filename=record.original_image) }}" class="img-fluid rounded result-image" alt="原始硬幣圖片">
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card image-card h-100">
+            <div class="card-header bg-white d-flex align-items-center justify-content-between">
+                <span><i class="bi bi-bounding-box-circles me-2 text-success"></i><strong>AI 辨識結果圖片</strong></span>
+            </div>
+            <div class="card-body p-3">
+                <img src="{{ url_for('static', filename=record.result_image) }}" class="img-fluid rounded result-image" alt="AI 辨識結果圖片">
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    {% for stat in stats %}
+    <div class="col-6 col-xl-3">
+        <div class="card stat-card h-100" style="--stat-color: {{ stat.color }}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="stat-label">{{ stat.label }}</span>
+                    <span class="stat-icon"><i class="bi bi-coin"></i></span>
+                </div>
+                <div class="stat-value">{{ stat.count }}<small> 枚</small></div>
+                <div class="stat-sub">小計 {{ stat.subtotal | money }}</div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="row g-4">
+    <div class="col-lg-4">
+        <div class="card total-card h-100">
+            <div class="card-body p-4 d-flex flex-column justify-content-center">
+                <p class="total-label mb-2"><i class="bi bi-pie-chart me-2"></i>統計總結</p>
+                <div class="total-item">
+                    <span>總硬幣數量</span>
+                    <strong>{{ record.total_coins }} <small>枚</small></strong>
+                </div>
+                <hr class="border-light-subtle">
+                <div class="total-amount-label">最終總金額</div>
+                <div class="total-amount">{{ record.total_amount | money }}</div>
+                <p class="small text-light-50 mt-3 mb-0">
+                    {% if record.count_other > 0 %}
+                        另有 {{ record.count_other }} 枚「其他硬幣」未計入金額。
+                    {% else %}
+                        金額由後端依辨識類別自動計算。
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <strong><i class="bi bi-list-check me-2"></i>辨識結果與修正</strong>
+                <span class="badge text-bg-primary rounded-pill">{{ detections | length }} 筆</span>
+            </div>
+            <div class="card-body p-0">
+                <form method="post" action="{{ url_for('correct', record_id=record.id) }}" id="detectionCorrectionForm">
+                    <div class="alert alert-warning d-none align-items-center justify-content-between gap-2 rounded-0 border-start-0 border-end-0 mb-0 px-3 py-2"
+                         id="removeSummary">
+                        <span class="small mb-0">
+                            <i class="bi bi-exclamation-triangle me-1"></i>
+                            已標記 <strong id="removeCount">0</strong> 枚要移除，按下方「儲存修正」才會真正刪除。
+                        </span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="undoAllRemovals">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>全部復原
+                        </button>
+                    </div>
+
+                    {% if detections %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 detection-table">
+                            <thead>
+                                <tr>
+                                    <th class="ps-3">#</th>
+                                    <th>辨識類別</th>
+                                    <th>信心分數</th>
+                                    <th>Bounding Box</th>
+                                    <th>修正為</th>
+                                    <th class="text-center pe-3">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for detection in detections %}
+                                <tr class="detection-row">
+                                    <td class="ps-3 text-muted">{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge class-badge">{{ detection.label }}</span>
+                                        <div class="small text-muted">{{ detection.class_name }}</div>
+                                    </td>
+                                    <td style="min-width: 150px;">
+                                        {% if detection.confidence is not none %}
+                                        <div class="small mb-1">{{ '%.1f' | format(detection.confidence * 100) }}%</div>
+                                        <div class="progress confidence-progress">
+                                            <div class="progress-bar bg-success" role="progressbar"
+                                                 style="width: {{ (detection.confidence * 100) | round | int }}%"
+                                                 aria-valuenow="{{ (detection.confidence * 100) | round | int }}"
+                                                 aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                        {% else %}
+                                        <span class="badge text-bg-secondary">手動新增</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small font-monospace">
+                                        {% if detection.bbox %}{{ detection.bbox | join(', ') }}{% else %}—{% endif %}
+                                    </td>
+                                    <td style="min-width: 140px;">
+                                        <select name="class_{{ loop.index0 }}" class="form-select form-select-sm">
+                                            {% for option in class_options %}
+                                            <option value="{{ option.class_name }}" {% if option.class_name == detection.class_name %}selected{% endif %}>{{ option.label }}</option>
+                                            {% endfor %}
+                                            {% if detection.class_name not in class_options | map(attribute='class_name') | list %}
+                                            <option value="{{ detection.class_name }}" selected>{{ detection.label }}（未設定）</option>
+                                            {% endif %}
+                                        </select>
+                                    </td>
+                                    <td class="text-center pe-3">
+                                        <input class="row-remove-check visually-hidden" type="checkbox" name="delete"
+                                               value="{{ loop.index0 }}" id="remove-{{ loop.index0 }}">
+                                        <label class="btn btn-sm btn-outline-danger row-remove-label" for="remove-{{ loop.index0 }}">
+                                            <i class="bi bi-trash me-1"></i><span>移除</span>
+                                        </label>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-search fs-1 d-block mb-2"></i>
+                        此圖片未偵測到硬幣，可在下方手動新增。
+                    </div>
+                    {% endif %}
+
+                    <div class="border-top p-3 bg-light-subtle">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <strong class="small me-1">
+                                <i class="bi bi-plus-circle me-1"></i>新增漏偵測硬幣
+                            </strong>
+                            {% for _ in range(3) %}
+                            <select name="add_class" class="form-select form-select-sm correction-select">
+                                <option value="">不新增</option>
+                                {% for option in class_options %}
+                                <option value="{{ option.class_name }}">{{ option.label }}</option>
+                                {% endfor %}
+                            </select>
+                            {% endfor %}
+                            <button type="submit" class="btn btn-primary btn-sm ms-sm-auto">
+                                <i class="bi bi-save me-1"></i>儲存修正並重新計算
+                            </button>
+                        </div>
+                        <p class="small text-muted mb-0 mt-2">
+                            修改面額後按「儲存修正」生效。要刪除誤偵測，請按該列的「移除」標記，再按「儲存修正」；標記後可按「復原」取消。
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

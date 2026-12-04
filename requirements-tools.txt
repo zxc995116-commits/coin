@@ -1,0 +1,7 @@
+# 訓練、評估與簡報產生工具（應用程式本身不需要）
+# 先安裝 requirements.txt，再安裝這份。
+
+python-pptx==1.0.2
+matplotlib==3.11.2
+XlsxWriter==3.3.5
+lxml==6.2.1

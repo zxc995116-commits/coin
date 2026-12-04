@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}首頁{% endblock %}
+
+{% block content %}
+{% if error %}
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>{{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="關閉"></button>
+    </div>
+{% endif %}
+
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="eyebrow"><i class="bi bi-stars me-1"></i>AI OBJECT DETECTION</span>
+            <h1 class="hero-title mt-3 mb-3">台幣硬幣 AI<br>智慧辨識與計數系統</h1>
+            <p class="hero-lead mb-4">
+                上傳一張新台幣硬幣照片，系統會使用預先訓練完成的 YOLO 模型自動找出硬幣、
+                辨識面額、計算數量，並在後端完成總金額統計。
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#upload-section" class="btn btn-primary btn-lg px-4">
+                    <i class="bi bi-cloud-arrow-up me-2"></i>開始上傳
+                </a>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-light btn-lg px-4">
+                    <i class="bi bi-clock-history me-2"></i>歷史紀錄
+                </a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card model-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="card-title mb-0"><i class="bi bi-cpu me-2"></i>YOLO AI 模型</h5>
+                        <span class="badge rounded-pill text-bg-light">Object Detection</span>
+                    </div>
+                    <ul class="model-meta mb-3">
+                        <li><span>模型檔案</span><strong>best.pt</strong></li>
+                        <li><span>推論框架</span><strong>Ultralytics YOLO</strong></li>
+                        <li><span>任務類型</span><strong>物件偵測</strong></li>
+                        <li><span>面額分類器</span><strong class="{% if classifier_ready %}text-success{% else %}text-muted{% endif %}">
+                            {% if classifier_ready %}ResNet18 已啟用{% else %}未啟用{% endif %}
+                        </strong></li>
+                        <li><span>模型狀態</span><strong class="{% if model_ready %}text-success{% else %}text-danger{% endif %}">
+                            {% if model_ready %}已載入{% else %}未載入{% endif %}
+                        </strong></li>
+                    </ul>
+                    <p class="small text-muted mb-2">模型實際偵測類別（以 model.names 為準）：</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for class_id, name in model_names.items() %}
+                            <span class="badge class-badge">{{ name }}</span>
+                        {% else %}
+                            <span class="badge class-badge">尚未載入類別</span>
+                        {% endfor %}
+                    </div>
+                    {% if model_error %}
+                        <div class="alert alert-danger small mt-3 mb-0">模型錯誤：{{ model_error }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card feature-card h-100">
+            <div class="card-body">
+                <div class="feature-icon bg-primary-subtle text-primary"><i class="bi bi-search"></i></div>
+                <h6 class="fw-semibold mt-3 mb-1">智慧物件偵測</h6>
+                <p class="small text-muted mb-0">自動找出畫面中的每一枚硬幣，並標註框線與信心分數。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card h-100">
+            <div class="card-body">
+                <div class="feature-icon bg-success-subtle text-success"><i class="bi bi-calculator"></i></div>
+                <h6 class="fw-semibold mt-3 mb-1">後端金額計算</h6>
+                <p class="small text-muted mb-0">依模型類別對照面額，由 Flask 統計數量與總金額。</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card feature-card h-100">
+            <div class="card-body">
+                <div class="feature-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-database"></i></div>
+                <h6 class="fw-semibold mt-3 mb-1">SQLite 歷史紀錄</h6>
+                <p class="small text-muted mb-0">每次辨識皆可保存、查看與刪除，並累計歷史金額。</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="upload-section" class="card upload-card shadow-sm">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h4 class="mb-1"><i class="bi bi-image me-2"></i>上傳硬幣圖片</h4>
+        <p class="text-muted small mb-0">支援 JPG、JPEG、PNG，檔案大小上限 10 MB。</p>
+    </div>
+    <div class="card-body p-4">
+        <form id="uploadForm" action="{{ url_for('predict') }}" method="post" enctype="multipart/form-data">
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                <h5 class="mb-1">拖曳圖片到此處，或點擊下方按鈕選擇檔案</h5>
+                <p class="text-muted small mb-3">請盡量讓硬幣完整入鏡，避免重疊與過度反光。</p>
+                <input class="form-control form-control-lg upload-input mx-auto" type="file" name="image" id="imageInput"
+                       accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+                <p class="small mt-3 mb-0" id="fileName">尚未選擇檔案</p>
+                <img id="imagePreview" class="img-fluid preview-image d-none mt-3" alt="圖片預覽">
+                <div class="mt-3">
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="clearImage">
+                        <i class="bi bi-arrow-repeat me-1"></i>重新選擇
+                    </button>
+                </div>
+            </div>
+
+            <div class="alert alert-danger d-none mt-3 mb-0" id="uploadError" role="alert"></div>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-4" id="submitBtn">
+                    <i class="bi bi-magic me-2"></i>開始辨識
+                </button>
+                <a href="{{ url_for('history') }}" class="btn btn-outline-secondary btn-lg px-4">
+                    <i class="bi bi-clock-history me-2"></i>查看歷史紀錄
+                </a>
+            </div>
+        </form>
+
+        <div class="mt-4 pt-3 border-top">
+            <p class="small text-muted mb-2">面額對照設定：</p>
+            <div class="d-flex flex-wrap gap-2">
+                {% for option in class_options %}
+                    <span class="badge rounded-pill class-badge" style="--badge-color: {{ option.color }}">
+                        {{ option.label }}{% if option.value %} / NT${{ option.value }}{% endif %}
+                    </span>
+                {% endfor %}
+            </div>
+            <p class="small text-muted mt-2 mb-0">
+                <i class="bi bi-info-circle me-1"></i>「其他硬幣」為模型無法判定面額的類別，會計入總數量但不計入金額。
+            </p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}歷史紀錄{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <span class="eyebrow"><i class="bi bi-clock-history me-1"></i>HISTORY</span>
+        <h1 class="page-title mb-1">歷史辨識紀錄</h1>
+        <p class="text-muted mb-0">所有辨識結果皆儲存於本機 SQLite 資料庫。</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>新增辨識
+    </a>
+</div>
+
+<section class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card summary-card h-100">
+            <div class="card-body">
+                <div class="summary-icon bg-primary-subtle text-primary"><i class="bi bi-journal-text"></i></div>
+                <p class="summary-label mb-1">辨識紀錄數</p>
+                <h3 class="summary-value mb-0">{{ summary.record_count }} <small>筆</small></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card h-100">
+            <div class="card-body">
+                <div class="summary-icon bg-info-subtle text-info-emphasis"><i class="bi bi-coin"></i></div>
+                <p class="summary-label mb-1">累計辨識硬幣</p>
+                <h3 class="summary-value mb-0">{{ summary.total_coins }} <small>枚</small></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card summary-card h-100 summary-highlight">
+            <div class="card-body">
+                <div class="summary-icon bg-warning-subtle text-warning-emphasis"><i class="bi bi-cash-coin"></i></div>
+                <p class="summary-label mb-1">歷史總金額</p>
+                <h3 class="summary-value mb-0">{{ summary.total_amount | money }}</h3>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>紀錄列表</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 history-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">ID</th>
+                        <th>辨識時間</th>
+                        <th>原始圖片</th>
+                        <th>數量統計</th>
+                        <th>總數量</th>
+                        <th>總金額</th>
+                        <th class="pe-4 text-end">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td class="ps-4 fw-semibold">#{{ record.id }}</td>
+                        <td class="small text-muted">{{ record.created_at }}</td>
+                        <td>
+                            <img src="{{ url_for('static', filename=record.original_image) }}" alt="縮圖" class="history-thumb">
+                        </td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-1">
+                                <span class="badge count-badge">1元 {{ record.count_1 }}</span>
+                                <span class="badge count-badge">5元 {{ record.count_5 }}</span>
+                                <span class="badge count-badge">10元 {{ record.count_10 }}</span>
+                                <span class="badge count-badge">50元 {{ record.count_50 }}</span>
+                                {% if record.count_other %}
+                                <span class="badge count-badge count-other">其他 {{ record.count_other }}</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td><strong>{{ record.total_coins }}</strong> 枚</td>
+                        <td class="fw-bold text-primary">{{ record.total_amount | money }}</td>
+                        <td class="pe-4">
+                            <div class="d-flex justify-content-end gap-1">
+                                <a href="{{ url_for('result', record_id=record.id) }}" class="btn btn-sm btn-outline-primary" title="查看與修正">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-danger open-delete-modal"
+                                        data-record-id="{{ record.id }}"
+                                        data-record-summary="{{ record.total_coins }} 枚硬幣 · {{ record.total_amount | money }}"
+                                        data-delete-action="{{ url_for('delete', record_id=record.id) }}"
+                                        title="刪除紀錄" aria-label="刪除紀錄 #{{ record.id }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+            <h5 class="mb-1">尚無辨識紀錄</h5>
+            <p class="text-muted mb-3">上傳一張硬幣照片後，結果會自動出現在這裡。</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="bi bi-cloud-arrow-up me-1"></i>前往上傳
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
