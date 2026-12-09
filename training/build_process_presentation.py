@@ -893,11 +893,12 @@ def slide_deploy_steps(prs):
         "Main file    streamlit_app.py\n"
         "App URL      taiwan-coin-ai-zxc995116\n"
         "Python       3.13\n"
+        "Visibility   Public\n"
         "\n"
         "requirements.txt  → 安裝 CPU 版 PyTorch\n"
         "packages.txt      → OpenCV 系統函式庫"
     )
-    add_text(slide, 6.68, 2.55, 5.75, 2.7, deploy_settings, size=10.8, color=RGBColor(0xD8, 0xE6, 0xF8), name=MONO, line_spacing=1.45)
+    add_text(slide, 6.68, 2.55, 5.75, 2.7, deploy_settings, size=10.8, color=RGBColor(0xD8, 0xE6, 0xF8), name=MONO, line_spacing=1.32)
     add_round(slide, 6.68, 5.32, 5.72, 0.62, RGBColor(0x14, 0x2E, 0x54))
     add_text(
         slide,

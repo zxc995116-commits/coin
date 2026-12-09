@@ -442,7 +442,7 @@ def slide_deploy_steps(prs):
     steps = [
         ("1", "連接 GitHub repo", "已連結 zxc995116-commits/coin", BLUE),
         ("2", "選擇啟動檔案", "已設定 streamlit_app.py", TEAL),
-        ("3", "按下 Deploy", "建置完成，公開網址已取得", ORANGE),
+        ("3", "按下 Deploy 並設為公開", "建置完成後按 Share → Make this app public", ORANGE),
     ]
     for index, (number, title, note, color) in enumerate(steps):
         y = 2.15 + index * 1.25

@@ -39,7 +39,13 @@ models/coin_classifier.pt   ResNet18 面額分類器（約 45 MB）
    請使用擁有 `zxc995116-commits/coin` 的 GitHub 帳號登入。
 2. 第一次登入時，GitHub 會詢問是否授權 Streamlit。若 repo 是私有的，
    要允許 Streamlit 讀取該 repo（Streamlit 會建立唯讀 Deploy Key）。
-3. 按 **Create app** → **Deploy a public app from GitHub**。
+3. 直接打開 <https://share.streamlit.io/deploy>（或按 **Create app** → **Yup, I have an app**）。
+   也可以試試下面這個會預先帶入設定的連結；若欄位沒有自動填入，再手動填：
+
+   ```text
+   https://share.streamlit.io/deploy?repository=zxc995116-commits/coin&branch=main&mainModule=streamlit_app.py
+   ```
+
 4. 填入以下設定：
 
    | 欄位 | 值 |
@@ -66,9 +72,14 @@ models/coin_classifier.pt   ResNet18 面額分類器（約 45 MB）
    如果這個子網域已被別人使用，Streamlit 會要求換一個。換好之後，
    把新網址告訴我，或自行修改兩份簡報產生腳本裡的 `PUBLIC_URL` 後重新產生簡報。
 
+8. **把 App 設為公開**：因為 GitHub repo 是私有的，Streamlit 預設會把 App
+   設成私人。部署完成後，點右上角 **Share → Make this app public**，
+   其他人才能不用登入就打開網址。
+   （免費方案同時只能有 1 個私人 App；設成公開後就沒有這個限制。）
+
 ### 部署後檢查清單
 
-- [ ] 打開公開網址，首頁正常顯示
+- [ ] 用「無痕視窗」打開公開網址，不需要登入就能看到首頁
 - [ ] 左側 Sidebar 顯示「YOLO 偵測模型：已載入」與「面額分類器：已載入」
 - [ ] 上傳一張硬幣照片，能顯示標註圖、硬幣數與總金額
 - [ ] 按「下載標註結果 PNG」可以下載
@@ -161,6 +172,11 @@ git push origin main
 
 到 GitHub → **Settings → Applications → Streamlit**，確認已授權
 `zxc995116-commits/coin`。重新整理 Streamlit 的 Create app 頁面即可。
+
+### 朋友打開網址卻被要求登入
+
+代表 App 還是私人狀態。用擁有者帳號打開 App，點右上角
+**Share → Make this app public**，再請朋友用無痕視窗測試。
 
 ### 要改成別的進入點
 
