@@ -27,8 +27,8 @@ OUTPUT = ROOT / "Taiwan_Coin_AI_製作過程_易讀版.pptx"
 DATA_URL = "https://universe.roboflow.com/project-gi8rw/taiwan-coin-recognition"
 
 # 部署後的公開網址。若 Hugging Face 帳號不同，改這一行後重新產生簡報即可。
-PUBLIC_URL = "https://zxc995116-commits-taiwan-coin-ai.hf.space"
-SPACE_URL = "https://huggingface.co/spaces/zxc995116-commits/taiwan-coin-ai"
+PUBLIC_URL = "https://zxc995116-taiwan-coin-ai.hf.space"
+SPACE_URL = "https://huggingface.co/spaces/zxc995116/taiwan-coin-ai"
 
 NAVY = RGBColor(0x0B, 0x1F, 0x3A)
 NAVY_2 = RGBColor(0x16, 0x33, 0x5C)
