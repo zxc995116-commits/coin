@@ -26,9 +26,9 @@ OUTPUT = ROOT / "Taiwan_Coin_AI_製作過程_易讀版.pptx"
 
 DATA_URL = "https://universe.roboflow.com/project-gi8rw/taiwan-coin-recognition"
 
-# 部署後的公開網址。若 Hugging Face 帳號不同，改這一行後重新產生簡報即可。
-PUBLIC_URL = "https://zxc995116-taiwan-coin-ai.hf.space"
-SPACE_URL = "https://huggingface.co/spaces/zxc995116/taiwan-coin-ai"
+# 部署後的公開網址。若 Streamlit 子網域不同，改這一行後重新產生簡報即可。
+PUBLIC_URL = "https://taiwan-coin-ai-zxc995116.streamlit.app"
+REPO_URL = "https://github.com/zxc995116-commits/coin"
 
 NAVY = RGBColor(0x0B, 0x1F, 0x3A)
 NAVY_2 = RGBColor(0x16, 0x33, 0x5C)
@@ -403,7 +403,7 @@ def slide_code(prs):
 # 6. 步驟 4：推薦平台
 # ---------------------------------------------------------------------------
 def slide_deploy(prs):
-    slide = page(prs, "STEP 4", "已部署到免費平台，大家都能用", "Hugging Face Spaces · Docker · 免費 CPU", number=6, color=PURPLE)
+    slide = page(prs, "STEP 4", "已部署到免費平台，大家都能用", "Streamlit Community Cloud · 免 Docker · 免費", number=6, color=PURPLE)
 
     add_round(slide, 0.65, 2.2, 12.0, 3.55, CARD, LINE)
     add_rect(slide, 0.65, 2.2, 0.12, 3.55, PURPLE)
@@ -411,10 +411,10 @@ def slide_deploy(prs):
     add_round(slide, 1.0, 2.45, 1.15, 0.38, GREEN_SOFT)
     add_text(slide, 1.0, 2.48, 1.15, 0.32, "已上線", size=11, color=GREEN, bold=True, align=PP_ALIGN.CENTER)
 
-    add_text(slide, 1.0, 2.95, 10.8, 0.7, "Hugging Face Spaces", size=42, color=NAVY, bold=True)
-    add_text(slide, 1.0, 3.7, 10.6, 0.4, "Docker 類型、免費 CPU；其他人打開網址就能用。", size=18, color=MUTED)
+    add_text(slide, 1.0, 2.95, 10.8, 0.7, "Streamlit Community Cloud", size=38, color=NAVY, bold=True)
+    add_text(slide, 1.0, 3.7, 10.6, 0.4, "免 Docker、免信用卡；其他人打開網址就能用。", size=18, color=MUTED)
 
-    badges = [("免費 CPU", PURPLE, PURPLE_SOFT), ("公開網址", TEAL, TEAL_SOFT), ("16 GB RAM", ORANGE, ORANGE_SOFT)]
+    badges = [("免費", PURPLE, PURPLE_SOFT), ("公開網址", TEAL, TEAL_SOFT), ("2.7 GB RAM", ORANGE, ORANGE_SOFT)]
     for index, (text, color, soft) in enumerate(badges):
         x = 1.0 + index * 2.35
         add_round(slide, x, 4.25, 2.05, 0.48, soft)
@@ -424,9 +424,9 @@ def slide_deploy(prs):
     add_round(slide, 1.0, 5.27, 10.9, 0.45, BLUE_SOFT)
     add_text(slide, 1.0, 5.27, 10.9, 0.45, PUBLIC_URL, size=16, color=BLUE, bold=True, name=MONO, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
-    add_text(slide, 0.67, 5.95, 11.8, 0.35, "免費版一段時間沒人用會休眠，第一次開啟需要幾十秒喚醒。", size=14, color=MUTED)
+    add_text(slide, 0.67, 5.95, 11.8, 0.35, "免費版 12 小時沒人用會休眠，第一次開啟需要幾十秒喚醒。", size=14, color=MUTED)
     add_text(slide, 0.67, 6.35, 11.8, 0.4, "上傳照片 → 自動辨識 → 顯示硬幣數量與總金額", size=18, color=NAVY, bold=True)
-    add_notes(slide, f"第四步：已完成部署。公開網址：{PUBLIC_URL}\nSpace 頁面：{SPACE_URL}")
+    add_notes(slide, f"第四步：已完成部署。公開網址：{PUBLIC_URL}\nGitHub repo：{REPO_URL}")
     return slide
 
 
@@ -434,15 +434,15 @@ def slide_deploy(prs):
 # 7. 部署 3 步驟
 # ---------------------------------------------------------------------------
 def slide_deploy_steps(prs):
-    slide = page(prs, "STEP 4 · HOW", "部署 3 步，已經完成", "下次更新時，重複同樣流程即可", number=7, color=PURPLE)
+    slide = page(prs, "STEP 4 · HOW", "部署 3 步，已經完成", "下次更新時，只要 git push 就會自動重新部署", number=7, color=PURPLE)
 
     add_round(slide, 11.0, 0.55, 1.55, 0.36, GREEN_SOFT)
     add_text(slide, 11.0, 0.58, 1.55, 0.32, "✓ 已完成", size=11, color=GREEN, bold=True, align=PP_ALIGN.CENTER, anchor=MSO_ANCHOR.MIDDLE)
 
     steps = [
-        ("1", "上傳專案與模型", "程式碼 + best.pt + coin_classifier.pt 已上傳", BLUE),
-        ("2", "放上 Dockerfile", "專案根目錄已附，建置時自動使用", TEAL),
-        ("3", "等待建置完成", "公開網址已取得，可直接分享", ORANGE),
+        ("1", "連接 GitHub repo", "已連結 zxc995116-commits/coin", BLUE),
+        ("2", "選擇啟動檔案", "已設定 streamlit_app.py", TEAL),
+        ("3", "按下 Deploy", "建置完成，公開網址已取得", ORANGE),
     ]
     for index, (number, title, note, color) in enumerate(steps):
         y = 2.15 + index * 1.25
@@ -458,7 +458,7 @@ def slide_deploy_steps(prs):
         6.0,
         12.0,
         0.62,
-        "gunicorn app:app --bind 0.0.0.0:7860",
+        "git push → Streamlit 自動重新部署",
         size=15,
         color=WHITE,
         bold=True,
@@ -466,8 +466,8 @@ def slide_deploy_steps(prs):
         align=PP_ALIGN.CENTER,
         anchor=MSO_ANCHOR.MIDDLE,
     )
-    add_text(slide, 0.67, 6.78, 11.8, 0.3, "免費版會休眠、資料會重置；課堂 Demo 夠用。", size=13, color=MUTED)
-    add_notes(slide, f"實際部署只有三個動作：上傳、使用 Dockerfile、等待建置。\n公開網址：{PUBLIC_URL}")
+    add_text(slide, 0.67, 6.78, 11.8, 0.3, "免費版會休眠，喚醒後即可繼續使用。", size=13, color=MUTED)
+    add_notes(slide, f"實際部署只有三個動作：連接 GitHub、選擇 streamlit_app.py、按下 Deploy。\n公開網址：{PUBLIC_URL}")
     return slide
 
 
@@ -478,12 +478,12 @@ def slide_stack(prs):
     slide = page(prs, "TECH", "用了哪些技術？", "六個名詞，一句話看懂", number=8, color=BLUE)
 
     stack = [
-        ("Flask", "網站後端", BLUE, BLUE_SOFT),
+        ("Streamlit", "網站介面（部署版）", BLUE, BLUE_SOFT),
         ("YOLOv8", "找出硬幣", ORANGE, ORANGE_SOFT),
         ("ResNet18", "判斷面額", TEAL, TEAL_SOFT),
         ("OpenCV", "影像處理", PURPLE, PURPLE_SOFT),
-        ("SQLite", "儲存紀錄", GREEN, RGBColor(0xE8, 0xF6, 0xEE)),
-        ("Bootstrap", "網頁介面", BLUE, BLUE_SOFT),
+        ("PyTorch", "深度學習引擎", GREEN, RGBColor(0xE8, 0xF6, 0xEE)),
+        ("Flask", "本機版後端", BLUE, BLUE_SOFT),
     ]
     for index, (name, note, color, soft) in enumerate(stack):
         x = 0.65 + (index % 3) * 4.1
@@ -492,8 +492,10 @@ def slide_stack(prs):
         add_text(slide, x + 0.3, y + 0.3, 3.3, 0.45, name, size=24, color=color, bold=True)
         add_text(slide, x + 0.3, y + 0.9, 3.3, 0.35, note, size=15, color=INK)
 
-    add_text(slide, 0.67, 5.95, 11.8, 0.4, "Python 3.13 · CPU 就能跑 · 不需要 GPU", size=18, color=NAVY, bold=True)
-    add_notes(slide, "技術頁只用六個關鍵名詞，讓聽眾記住每個工具的角色。")
+    add_text(slide, 0.67, 5.85, 11.8, 0.4, "Python 3.13 · PyTorch 2.15 · Ultralytics 8.4.224 · OpenCV 5.1", size=15, color=NAVY, bold=True)
+    add_text(slide, 0.67, 6.28, 11.8, 0.4, "Streamlit 1.68 · Flask 3.1 · CPU 就能跑，不需要 GPU", size=15, color=NAVY, bold=True)
+    add_text(slide, 0.67, 6.72, 11.8, 0.3, f"訓練資料：{DATA_URL}", size=10.5, color=BLUE, bold=True)
+    add_notes(slide, f"技術頁用六個關鍵名詞，讓聽眾記住每個工具的角色。\n訓練資料：{DATA_URL}")
     return slide
 
 

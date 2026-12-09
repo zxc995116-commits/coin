@@ -395,12 +395,52 @@ app.run(host="127.0.0.1", port=5001, debug=False)
 
 ---
 
-## 八、部署注意事項
+## 八、免費部署（Streamlit Community Cloud）
+
+本專案現在有兩個入口：
+
+| 入口 | 用途 | 啟動方式 |
+|---|---|---|
+| `streamlit_app.py` | 公開免費部署版（推薦） | `streamlit run streamlit_app.py` |
+| `app.py` | 本機 Flask 完整版（含歷史紀錄、手動修正） | `python app.py` |
+
+公開網站：<https://taiwan-coin-ai-zxc995116.streamlit.app>
+
+### 為什麼選 Streamlit Community Cloud
+
+- 免費、免信用卡、不需要 Docker。
+- 直接從 GitHub 部署，`git push` 到 `main` 就會自動重新部署。
+- 免費方案約 2.7 GB RAM，CPU 版 PyTorch 推論足夠。
+- 12 小時沒有流量會休眠，下次開啟時自動喚醒（約幾十秒）。
+
+### 部署需要的檔案
+
+```text
+streamlit_app.py          Streamlit 進入點
+requirements.txt          Python 套件（含 CPU 版 PyTorch）
+packages.txt              OpenCV 需要的 Linux 系統函式庫
+.streamlit/config.toml    上傳大小與主題設定
+best.pt                   YOLO 偵測模型（已納入 repo）
+models/coin_classifier.pt ResNet18 面額分類器（已納入 repo）
+```
+
+完整圖文步驟、平台比較與重新部署方式請看 [`deploy/README.md`](deploy/README.md)。
+
+### 本機測試 Streamlit 版
+
+```powershell
+.venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+瀏覽器會開啟 `http://localhost:8501`。
+
+### 本機 Flask 版注意事項
 
 - `app.py` 使用 `debug=False`，適合本機專題演示。
-- 正式對外服務請改用 Waitress / Gunicorn + 反向代理，不要使用 Flask 內建伺服器。
-- 正式環境請設定環境變數 `FLASK_SECRET_KEY`。
-- 模型只在 Flask 啟動時載入一次；推論使用 `threading.Lock` 避免併發衝突。
+- 模型只在啟動時載入一次；推論使用 `threading.Lock` 避免併發衝突。
+- 若要對外提供 Flask 版服務，請改用 Waitress / Gunicorn + 反向代理。
 
 ---
 

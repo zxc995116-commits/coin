@@ -1,4 +1,0 @@
-# 安裝順序：先安裝 requirements.txt 的固定版本，再加上部署用的 WSGI 伺服器。
--r requirements.txt
-
-gunicorn==23.0.0

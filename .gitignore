@@ -16,6 +16,10 @@ taiwan_coin_final_backup/
 runs/
 weights/
 
+# Streamlit 免費部署會直接從 GitHub 取得模型，這兩個檔案必須進版控。
+!best.pt
+!models/coin_classifier.pt
+
 # 3. 資料庫檔案（系統首次啟動會自動建立，不需進版控）
 database/*.db
 database/*.db-journal

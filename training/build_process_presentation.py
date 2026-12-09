@@ -28,8 +28,9 @@ OUTPUT = ROOT / "Taiwan_Coin_AI_製作過程簡報.pptx"
 
 DATA_URL = "https://universe.roboflow.com/project-gi8rw/taiwan-coin-recognition"
 
-# 部署後的公開網址。若 Hugging Face 帳號不同，改這一行後重新產生簡報即可。
-PUBLIC_URL = "https://zxc995116-taiwan-coin-ai.hf.space"
+# 部署後的公開網址。若 Streamlit 子網域不同，改這一行後重新產生簡報即可。
+PUBLIC_URL = "https://taiwan-coin-ai-zxc995116.streamlit.app"
+REPO_URL = "https://github.com/zxc995116-commits/coin"
 
 # ---------------------------------------------------------------------------
 # 色彩與字型
@@ -814,8 +815,8 @@ def slide_deploy_compare(prs):
     slide = content_slide(
         prs,
         "Step 4 / Deployment",
-        "已部署到免費平台：Hugging Face Spaces",
-        "免費 CPU、約 16 GB RAM、提供公開網址；以下比較其他平台",
+        "已部署到免費平台：Streamlit Community Cloud",
+        "免 Docker、免信用卡、約 2.7 GB RAM、提供公開網址",
         number=8,
     )
 
@@ -827,7 +828,7 @@ def slide_deploy_compare(prs):
         1.99,
         11.1,
         0.44,
-        "目前狀態：已部署於 Hugging Face Spaces（Docker）；以下為平台比較。",
+        "目前狀態：已部署於 Streamlit Community Cloud（免費方案）；以下為平台比較。",
         size=12.5,
         color=RGBColor(0x92, 0x4A, 0x00),
         bold=True,
@@ -836,10 +837,10 @@ def slide_deploy_compare(prs):
 
     data = [
         ["平台", "免費方案重點", "適合度"],
-        ["Hugging Face Spaces（Docker）", "免費 CPU、約 16 GB RAM、提供公開網址", {"text": "✓ 最推薦", "color": GREEN, "bold": True}],
-        ["Google Cloud Run", "每月免費額度、需信用卡、支援 Docker", {"text": "✓ 可替代", "color": GREEN, "bold": True}],
+        ["Streamlit Community Cloud", "免 Docker、約 2.7 GB RAM、公開網址、git push 自動部署", {"text": "✓ 本專案採用", "color": GREEN, "bold": True}],
+        ["Hugging Face Spaces（Docker）", "2026 年起免費帳號需 PRO 才能用 Docker／Gradio", {"text": "△ 需付費", "color": ORANGE, "bold": True}],
+        ["Google Cloud Run", "每月免費額度、需信用卡、支援 Docker", {"text": "△ 需信用卡", "color": ORANGE, "bold": True}],
         ["Render", "免費 Web Service 僅 512 MB RAM", {"text": "✗ 記憶體不足", "color": RED, "bold": True}],
-        ["Railway / Fly.io", "試用額度或需綁信用卡", {"text": "△ 非長期免費", "color": ORANGE, "bold": True}],
         ["Vercel / Netlify", "Serverless，不適合 PyTorch 與持久檔案", {"text": "✗ 不建議", "color": RED, "bold": True}],
         ["PythonAnywhere", "免費方案限制套件與資源", {"text": "✗ 不建議", "color": RED, "bold": True}],
     ]
@@ -857,7 +858,7 @@ def slide_deploy_compare(prs):
     )
     add_notes(
         slide,
-        f"目前已部署在 Hugging Face Spaces，公開網址：{PUBLIC_URL}。免費平台的主要限制是記憶體與持久化。",
+        f"目前已部署在 Streamlit Community Cloud，公開網址：{PUBLIC_URL}。免費平台的主要限制是記憶體與休眠。",
     )
     return slide
 
@@ -866,17 +867,17 @@ def slide_deploy_steps(prs):
     slide = content_slide(
         prs,
         "Step 4 / How To",
-        "實際做法：Hugging Face Spaces（Docker）",
-        "已完成部署；免費、支援 Docker、提供公開網址",
+        "實際做法：Streamlit Community Cloud（免 Docker）",
+        "已完成部署；免費、免信用卡、提供公開網址",
         number=9,
     )
 
     steps = [
-        ("建立 Space", "已建立 Docker 類型的 Space。"),
-        ("上傳專案", "已放入程式碼、best.pt、models/coin_classifier.pt。"),
-        ("加入 Dockerfile", "使用 Python 3.13 slim，安裝 CPU 版 PyTorch。"),
-        ("設定啟動指令", "Gunicorn 以 1 個 worker 啟動，監聽 7860。"),
-        ("等待 Build", "已完成，公開網址可直接分享。"),
+        ("連接 GitHub", "以 GitHub 登入 Streamlit Cloud，授權讀取 repo。"),
+        ("選擇 repo 與分支", "zxc995116-commits/coin、main。"),
+        ("指定啟動檔案", "streamlit_app.py。"),
+        ("進階設定", "Python 3.13；App URL 設為 taiwan-coin-ai-zxc995116。"),
+        ("按下 Deploy", "首次建置安裝 PyTorch，約 5～10 分鐘；已完成。"),
     ]
     for index, (title, body) in enumerate(steps):
         y = 1.98 + index * 0.84
@@ -885,20 +886,18 @@ def slide_deploy_steps(prs):
         add_text(slide, 1.38, y + 0.29, 4.75, 0.46, body, size=10.5, color=MUTED, line_spacing=1.02)
 
     add_round(slide, 6.42, 1.98, 6.25, 4.2, NAVY)
-    add_text(slide, 6.68, 2.14, 5.7, 0.28, "Dockerfile 範例", size=11, color=RGBColor(0x93, 0xC5, 0xFD), bold=True, name=MONO)
-    dockerfile = (
-        "FROM python:3.13-slim\n"
-        "WORKDIR /app\n"
-        "RUN apt-get update && apt-get install -y libgl1 libglib2.0-0\n"
-        "COPY requirements*.txt ./\n"
-        "RUN pip install --index-url https://download.pytorch.org/whl/cpu \\\n"
-        "      torch==2.15.0 torchvision==0.29.2 && \\\n"
-        "    pip install -r requirements-deploy.txt\n"
-        "COPY . .\n"
-        "EXPOSE 7860\n"
-        'CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:7860", "app:app"]'
+    add_text(slide, 6.68, 2.14, 5.7, 0.28, "部署設定", size=11, color=RGBColor(0x93, 0xC5, 0xFD), bold=True, name=MONO)
+    deploy_settings = (
+        "Repository   zxc995116-commits/coin\n"
+        "Branch       main\n"
+        "Main file    streamlit_app.py\n"
+        "App URL      taiwan-coin-ai-zxc995116\n"
+        "Python       3.13\n"
+        "\n"
+        "requirements.txt  → 安裝 CPU 版 PyTorch\n"
+        "packages.txt      → OpenCV 系統函式庫"
     )
-    add_text(slide, 6.68, 2.55, 5.75, 2.7, dockerfile, size=10.8, color=RGBColor(0xD8, 0xE6, 0xF8), name=MONO, line_spacing=1.45)
+    add_text(slide, 6.68, 2.55, 5.75, 2.7, deploy_settings, size=10.8, color=RGBColor(0xD8, 0xE6, 0xF8), name=MONO, line_spacing=1.45)
     add_round(slide, 6.68, 5.32, 5.72, 0.62, RGBColor(0x14, 0x2E, 0x54))
     add_text(
         slide,
@@ -906,7 +905,7 @@ def slide_deploy_steps(prs):
         5.4,
         5.4,
         0.48,
-        "requirements-deploy.txt 已包含 gunicorn；\n首次 Build 會下載 PyTorch，需要幾分鐘。",
+        "Streamlit 會自動安裝 requirements.txt；\n首次 Build 需下載 PyTorch，約 5～10 分鐘。",
         size=9.6,
         color=RGBColor(0x93, 0xC5, 0xFD),
         line_spacing=1.05,
@@ -919,7 +918,7 @@ def slide_deploy_steps(prs):
         6.46,
         11.6,
         0.36,
-        "注意：免費 Space 會休眠，容器重啟後本機檔案會消失；SQLite 與上傳圖片需外接資料庫／物件儲存（或升級付費 Volume）。",
+        "免費方案約 2.7 GB RAM；12 小時沒人用會休眠，喚醒後即可繼續使用，重新啟動後 Session 紀錄會清空。",
         size=10.2,
         color=RGBColor(0x9B, 0x1C, 0x1C),
         bold=True,
@@ -927,7 +926,7 @@ def slide_deploy_steps(prs):
     )
     add_notes(
         slide,
-        "這是實際可照做的部署流程。Dockerfile 與啟動指令可以直接複製，但要注意免費 Space 的臨時儲存限制。",
+        "這是實際可照做的部署流程：連接 GitHub、選擇 streamlit_app.py、按下 Deploy。免 Docker，也不需要設定伺服器。",
     )
     return slide
 
@@ -942,11 +941,11 @@ def slide_deploy_checklist(prs):
     )
 
     items = [
-        ("監聽位址", "以 gunicorn 綁定 0.0.0.0:7860（HF Spaces）；不要用 Flask 內建伺服器對外。", BLUE),
-        ("金鑰設定", "用環境變數 FLASK_SECRET_KEY，不要把正式金鑰寫死在程式裡。", PURPLE),
-        ("模型檔案", "best.pt 與 models/coin_classifier.pt 被 .gitignore 排除，要另外上傳。", ORANGE),
-        ("資料持久化", "SQLite 與 static/uploads 在免費平台是臨時儲存，需外接資料庫／物件儲存（或付費 Volume）。", RED),
-        ("資源設定", "CPU 推論即可；Gunicorn 用 1 個 worker，避免每個 worker 重複載入模型。", TEAL),
+        ("啟動檔案", "根目錄的 streamlit_app.py；Streamlit 啟動時會自動執行。", BLUE),
+        ("套件設定", "requirements.txt 指定 CPU 版 PyTorch；packages.txt 安裝 OpenCV 系統函式庫。", PURPLE),
+        ("模型檔案", "best.pt 與 models/coin_classifier.pt 已納入 repo（約 52 MB），部署時直接帶上。", ORANGE),
+        ("資源設定", "CPU 推論即可；免費方案約 2.7 GB RAM，不需要 GPU。", TEAL),
+        ("後續更新", "git push 到 main 後，Streamlit 自動重新部署；也可按 Reboot 手動重啟。", GREEN),
     ]
     for index, (title, body, color) in enumerate(items):
         y = 1.98 + index * 0.9
@@ -962,14 +961,14 @@ def slide_deploy_checklist(prs):
         6.6,
         11.8,
         0.35,
-        "目前已可用公開網址展示；若只是課堂 Demo，Hugging Face Spaces 已足夠。",
+        "目前已可用公開網址展示；免費方案對課堂 Demo 與小型展示已足夠。",
         size=11.2,
         color=BLUE,
         bold=True,
     )
     add_notes(
         slide,
-        f"這五項是部署設定。特別是模型檔被 gitignore 排除，以及免費平台的臨時儲存。公開網址：{PUBLIC_URL}",
+        f"這五項是部署設定。模型已納入 repo，Streamlit 會直接使用；之後只要 git push 就會自動更新。公開網址：{PUBLIC_URL}",
     )
     return slide
 
@@ -985,12 +984,12 @@ def slide_stack(prs):
 
     data = [
         ["類別", "套件 / 技術", "在本專案中的用途"],
-        [{"text": "Web 後端", "color": BLUE, "bold": True}, "Flask 3.1.3、Werkzeug 3.1.9、Jinja2", "路由、表單驗證、樣板渲染與 Session"],
+        [{"text": "Web 後端", "color": BLUE, "bold": True}, "Streamlit 1.68.0、Flask 3.1.3、Werkzeug 3.1.9", "Streamlit 上傳介面；Flask 本機版路由與樣板"],
         [{"text": "AI 物件偵測", "color": ORANGE, "bold": True}, "Ultralytics 8.4.224（YOLOv8n）", "找出每枚硬幣的位置，並初判面額"],
         [{"text": "面額分類", "color": TEAL, "bold": True}, "PyTorch 2.15.0、TorchVision 0.29.2（ResNet18）", "第二階段修正 1／5／10／50 元混淆"],
         [{"text": "影像處理", "color": GREEN, "bold": True}, "OpenCV 5.1.0.95、Pillow 13.0.0、NumPy 2.5.5", "讀圖、低光源增強、裁切、標註與驗證"],
-        [{"text": "資料儲存", "color": PURPLE, "bold": True}, "SQLite（Python 內建 sqlite3）", "辨識紀錄、數量金額統計與歷史查詢"],
-        [{"text": "前端介面", "color": BLUE, "bold": True}, "HTML / Jinja2、Bootstrap 5.3.3、Bootstrap Icons、Vanilla JS", "上傳、結果修正、歷史頁與互動效果"],
+        [{"text": "資料儲存", "color": PURPLE, "bold": True}, "SQLite（本機 Flask 版）、Streamlit Session State", "本機歷史紀錄；部署版保留本次瀏覽階段"],
+        [{"text": "前端介面", "color": BLUE, "bold": True}, "Streamlit 元件、HTML／Jinja2、Bootstrap 5.3.3", "上傳、結果顯示、下載與互動效果"],
         [{"text": "訓練與簡報", "color": MUTED, "bold": True}, "python-pptx 1.0.2、Matplotlib 3.11.2、XlsxWriter、lxml", "訓練圖表、評估報表與簡報輸出"],
     ]
     add_table(slide, 0.65, 1.9, 12.02, data, [2.05, 5.85, 4.12], row_height=0.52, font_size=11.2)
@@ -1009,7 +1008,7 @@ def slide_stack(prs):
     )
     add_notes(
         slide,
-        "這一頁是給聽眾的技術索引：後端、AI、影像、資料庫、前端與工具鏈，版本都與 requirements 一致。",
+        "這一頁是給聽眾的技術索引：部署版用 Streamlit，本機版保留 Flask；AI、影像與工具鏈版本都與 requirements 一致。",
     )
     return slide
 
@@ -1092,7 +1091,7 @@ def slide_data_source(prs):
         6.15,
         5.5,
         0.35,
-        "本機備份：taiwan_coin_final_backup/detection_dataset/",
+        "可從 Roboflow 重新下載 YOLO 格式資料集",
         size=9.5,
         color=MUTED,
     )
@@ -1142,7 +1141,7 @@ def slide_conclusion(prs):
 
     add_text(slide, 0.8, 4.35, 8.0, 0.3, "成果與下一步", size=13, color=ORANGE, bold=True)
     next_steps = [
-        f"已完成部署，公開網址：{PUBLIC_URL}",
+        f"已完成 Streamlit 免費部署，公開網址：{PUBLIC_URL}",
         "收集實際拍攝的低光源與重疊案例，持續補強模型。",
         "把使用者的手動修正回流成訓練資料，形成主動學習循環。",
     ]

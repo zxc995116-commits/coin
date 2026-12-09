@@ -1,234 +1,202 @@
-# 免費部署：Hugging Face Spaces（Docker）
+# 免費部署：Streamlit Community Cloud
 
-這個資料夾提供「讓其他人直接用網址打開」的免費部署方式。
+這個資料夾說明如何把本專案放到**免費、免信用卡、免 Docker** 的公開平台，
+讓其他人直接打開網址就能使用。
 
-- 平台：Hugging Face Spaces
-- 方案：Docker + CPU basic（Free）
-- 記憶體：約 16 GB RAM
-- 優點：免費、有公開網址、支援 PyTorch / OpenCV
-- 限制：一段時間沒人用會休眠；免費版容器重啟後資料會重置
+- 平台：Streamlit Community Cloud
+- 公開網址：<https://taiwan-coin-ai-zxc995116.streamlit.app>
+- GitHub repo：<https://github.com/zxc995116-commits/coin>
+- 進入點：`streamlit_app.py`
+- 免費資源：約 2.7 GB RAM、CPU 推論、公開網址
+- 限制：12 小時沒有流量會休眠；重新啟動後 Session 內的辨識紀錄會清空
+
+> 為什麼不用 Hugging Face Docker？
+> 2026 年起 HF 免費帳號建立 Docker／Gradio Space 需要 PRO；
+> Streamlit Community Cloud 目前仍提供免費公開 App，且完全不需要 Docker。
 
 ---
 
-## 0. 先確認模型檔存在
-
-部署前，專案根目錄必須有這兩個檔案：
+## 1. 已經準備好的檔案
 
 ```text
-best.pt                         YOLO 偵測模型
-models/coin_classifier.pt       ResNet18 面額分類器
+streamlit_app.py            Streamlit 進入點（上傳、相機、辨識、下載）
+requirements.txt            Python 套件，含 CPU 版 PyTorch
+packages.txt                OpenCV 需要的 Linux 系統函式庫
+.streamlit/config.toml      上傳大小 10 MB、主題設定
+best.pt                     YOLO 偵測模型（約 6.5 MB）
+models/coin_classifier.pt   ResNet18 面額分類器（約 45 MB）
 ```
 
-如果沒有，請先從原本的訓練備份或交付檔案複製進來。缺少 `best.pt` 時網站可以開啟，但無法辨識。
+兩個模型檔已經納入 git，Streamlit 部署時會直接從 repo 取得，不需要另外上傳。
+`app.py`、`templates/`、`static/` 是本機 Flask 版，Streamlit 版會重用 `app.py`
+裡的推論流程，所以這些檔案也要保留。
 
 ---
 
-## 1. 建立 Hugging Face Space
+## 2. 第一次部署（只需要做一次）
 
-1. 登入 <https://huggingface.co>
-2. 前往 <https://huggingface.co/new-space>
-3. 填寫：
-   - **Space name**：`taiwan-coin-ai`
-   - **SDK**：`Docker`
-   - **Hardware**：`CPU basic · Free`
-   - **Visibility**：`Public`
-4. 按下 **Create Space**
+1. 打開 <https://share.streamlit.io>，按 **Sign in with GitHub**。
+   請使用擁有 `zxc995116-commits/coin` 的 GitHub 帳號登入。
+2. 第一次登入時，GitHub 會詢問是否授權 Streamlit。若 repo 是私有的，
+   要允許 Streamlit 讀取該 repo（Streamlit 會建立唯讀 Deploy Key）。
+3. 按 **Create app** → **Deploy a public app from GitHub**。
+4. 填入以下設定：
 
----
+   | 欄位 | 值 |
+   |---|---|
+   | Repository | `zxc995116-commits/coin` |
+   | Branch | `main` |
+   | Main file path | `streamlit_app.py` |
+   | App URL（自訂子網域） | `taiwan-coin-ai-zxc995116` |
 
-## 2. 安裝並登入 CLI
+5. 開啟 **Advanced settings**，確認：
 
-```powershell
-pip install -U huggingface_hub
-hf auth login
-```
+   - **Python version**：`3.13`（若選單沒有 3.13，選 `3.12` 也可以）
+   - **Secrets**：不需要填
+   - 不需要設定任何環境變數
 
-登入時貼上 Hugging Face 的 Access Token（需要 Write 權限）。
+6. 按 **Deploy**，然後看建置日誌。第一次會安裝 PyTorch、Ultralytics、
+   OpenCV 等套件，通常需要 **5～10 分鐘**。
+7. 建置完成後，網址會是：
 
----
+   ```text
+   https://taiwan-coin-ai-zxc995116.streamlit.app
+   ```
 
-## 3. 上傳專案
+   如果這個子網域已被別人使用，Streamlit 會要求換一個。換好之後，
+   把新網址告訴我，或自行修改兩份簡報產生腳本裡的 `PUBLIC_URL` 後重新產生簡報。
 
-在專案根目錄 `C:\Users\AI LAB\Downloads\coin` 執行（把 `<你的帳號>` 換成實際帳號）：
+### 部署後檢查清單
 
-```powershell
-hf upload <你的帳號>/taiwan-coin-ai . . --repo-type space `
-  --exclude ".git/*" `
-  --exclude ".gitignore" `
-  --exclude ".venv/*" `
-  --exclude "__pycache__/*" `
-  --exclude "*.pptx" `
-  --exclude "ppt_assets/*" `
-  --exclude "training/*" `
-  --exclude "deploy/*" `
-  --exclude "database/*" `
-  --exclude "static/uploads/*" `
-  --exclude "README.md"
-```
-
-> PowerShell 的反引號 `` ` `` 是換行符號；也可以整段貼成一行。
-> `README.md` 先排除，避免覆蓋 Space 的設定檔。
-> **一定要排除 `.gitignore`**：專案的 `.gitignore` 寫了 `*.pt`，若一起上傳，`hf upload` 會依它跳過模型檔。
-
-接著上傳 Space 專用的 README（包含 Docker 設定）：
-
-```powershell
-hf upload <你的帳號>/taiwan-coin-ai deploy/huggingface/README.md README.md --repo-type space
-```
-
-最後**單獨上傳兩個模型檔**（`.gitignore` 會排除它們，所以不能只靠上面的整包上傳）：
-
-```powershell
-hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
-hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
-```
+- [ ] 打開公開網址，首頁正常顯示
+- [ ] 左側 Sidebar 顯示「YOLO 偵測模型：已載入」與「面額分類器：已載入」
+- [ ] 上傳一張硬幣照片，能顯示標註圖、硬幣數與總金額
+- [ ] 按「下載標註結果 PNG」可以下載
+- [ ] 用手機打開同一個網址也能使用
 
 ---
 
-## 4. 設定環境變數
+## 3. 下一次要部署時怎麼做？
 
-到 Space 頁面：
+Streamlit Community Cloud 會監看 GitHub 的 `main` 分支。**平常更新不需要重新部署。**
 
-**Settings → Variables and secrets → New secret**
+### 情況 A：只改程式或文件（最常用）
 
-- Name：`FLASK_SECRET_KEY`
-- Value：一串隨機長密碼
+```powershell
+cd "C:\Users\AI LAB\Downloads\coin"
+git add .
+git commit -m "更新說明"
+git push origin main
+```
+
+推送後 Streamlit 會自動重新建置，數十秒到幾分鐘後重新整理網頁即可。
+若沒有自動更新，到 App 右上角 **Manage app → Reboot** 手動重啟。
+
+### 情況 B：換模型
+
+把新的 `best.pt` 或 `models/coin_classifier.pt` 覆蓋舊檔，然後：
+
+```powershell
+git add best.pt models/coin_classifier.pt
+git commit -m "更新模型"
+git push origin main
+```
+
+模型檔已在 git 追蹤清單中，不需要 `-f`。推送後到 **Manage app** 看建置狀態。
+
+### 情況 C：改套件版本
+
+修改 `requirements.txt` 或 `packages.txt` 後 push。Streamlit 會重新建立環境；
+若套件沒有更新，按 **Manage app → Reboot**，必要時用 **Clear cache**。
+
+### 情況 D：換公開網址
+
+1. 修改 `training/build_simple_process_presentation.py` 與
+   `training/build_process_presentation.py` 裡的 `PUBLIC_URL`。
+2. 重新產生兩份簡報：
+
+   ```powershell
+   python training\build_simple_process_presentation.py
+   python training\build_process_presentation.py
+   ```
+
+3. 執行 `git add . && git commit -m "更新公開網址" && git push origin main`。
 
 ---
 
-## 5. 等待建置
+## 4. 常見問題
 
-到 Space 的 **Logs** 頁面查看建置進度。看到 Gunicorn 啟動訊息即完成。
+### Build 失敗：`No module named 'torch'` 或安裝逾時
 
-公開網址通常長這樣：
+先看 **Manage app → Logs**。通常是第一次安裝太久或網路逾時，
+按 **Reboot** 重試即可。`requirements.txt` 已指定 CPU 版 PyTorch，
+不會下載將近 1 GB 的 CUDA 版本。
 
-```text
-https://<你的帳號>-taiwan-coin-ai.hf.space
-```
+### App 啟動後顯示「YOLO 模型未載入」
 
-把這個網址分享給其他人，就能直接使用，不需要安裝 Python 或模型。
-
----
-
-## 6. 把公開網址寫回簡報
-
-兩份簡報的網址是從程式產生的。拿到真正的 Space 網址後，打開這兩個檔案，把最上面的 `PUBLIC_URL` 改成實際網址：
-
-```text
-training/build_simple_process_presentation.py   ← 9 頁易讀版
-training/build_process_presentation.py          ← 13 頁完整版
-```
-
-```python
-PUBLIC_URL = "https://<你的帳號>-taiwan-coin-ai.hf.space"
-SPACE_URL = "https://huggingface.co/spaces/<你的帳號>/taiwan-coin-ai"
-```
-
-再重新產生簡報：
+確認模型有在 repo 裡：
 
 ```powershell
-python training\build_simple_process_presentation.py
-python training\build_process_presentation.py
+git ls-files best.pt models/coin_classifier.pt
 ```
 
-> 簡報檔若被 PowerPoint 開著會無法覆寫，請先關閉 PowerPoint。
-
----
-
-## 之後要更新網站（重新部署）
-
-```powershell
-# 1. 本機先確認網站可正常啟動
-python app.py
-
-# 2. 上傳更新後的程式（模型沒變就不用再傳 .pt）
-hf upload <你的帳號>/taiwan-coin-ai . . --repo-type space `
-  --exclude ".git/*" `
-  --exclude ".gitignore" `
-  --exclude ".venv/*" `
-  --exclude "__pycache__/*" `
-  --exclude "*.pptx" `
-  --exclude "ppt_assets/*" `
-  --exclude "training/*" `
-  --exclude "deploy/*" `
-  --exclude "database/*" `
-  --exclude "static/uploads/*" `
-  --exclude "README.md"
-
-# 3. Space 會自動重新 Build；到 Logs 頁面看進度即可
-```
-
-如果這次有重新訓練模型，記得補上：
-
-```powershell
-hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
-hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
-```
-
----
-
-## 本機 Docker 測試（可選）
-
-如果電腦有 Docker，可以先在本機確認映像檔沒問題：
-
-```powershell
-docker build -t taiwan-coin-ai .
-docker run --rm -p 7860:7860 taiwan-coin-ai
-```
-
-開啟 <http://localhost:7860>。
-
----
-
-## 常見問題
-
-### 模型未載入
-
-確認 Space 根目錄有 `best.pt`，且 `models/coin_classifier.pt` 存在。可以到 Space 的 **Files** 頁面檢查。
-
-### 模型沒有上傳成功
-
-專案的 `.gitignore` 會排除 `*.pt`。`hf upload` 若連 `.gitignore` 一起上傳，也會依它跳過模型檔。請確認：
-
-1. 整包上傳時有加 `--exclude ".gitignore"`。
-2. 有單獨執行下面兩行：
-
-```powershell
-hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
-hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
-```
-
-若 Space 的 Files 頁面已存在 `.gitignore`，先把它刪除，再重新上傳模型。
-
-### 需要放進 git 版控時
-
-模型檔很大，預設不進 git；真的需要時才強制加入：
+如果沒有輸出，表示檔案沒有被提交：
 
 ```powershell
 git add -f best.pt models/coin_classifier.pt
+git commit -m "加入模型檔"
+git push origin main
 ```
 
-### 建置失敗
+### 記憶體不足（App crashed / OOM）
 
-到 **Logs** 查看錯誤。最常見原因是套件版本或記憶體不足；本專案使用 CPU 版 PyTorch，正常應可在免費 CPU 方案完成。
+免費方案約 2.7 GB RAM。請避免同時多人上傳大圖，或把圖片縮小到
+長邊 1500 px 以內再上傳。若經常發生，考慮升級方案或改用有 GPU 的平台。
 
-### 開啟很慢
+### 網頁顯示 Sleeping
 
-免費 Space 休眠後第一次開啟需要喚醒，等待幾十秒是正常的。
+免費 App 12 小時沒有流量會休眠。第一次打開需要幾十秒喚醒，屬正常現象。
 
-### 資料會不見
+### 看不到私有 repo
 
-免費 Space 沒有永久儲存。SQLite 與上傳圖片會在容器重啟後重置；若需要永久保存，需外接資料庫／物件儲存，或升級付費的 persistent storage。
+到 GitHub → **Settings → Applications → Streamlit**，確認已授權
+`zxc995116-commits/coin`。重新整理 Streamlit 的 Create app 頁面即可。
+
+### 要改成別的進入點
+
+在 **Manage app → Settings → General → Main file path** 修改，或重新部署時
+把 Main file path 改成新的檔案。本專案的進入點固定是 `streamlit_app.py`。
 
 ---
 
-## 為什麼不選其他免費平台？
+## 5. 為什麼選這個平台？
 
-| 平台 | 問題 |
-|---|---|
-| Render Free | 只有 512 MB RAM，跑不動 PyTorch |
-| Vercel / Netlify | Serverless，不適合長時間推論與持久檔案 |
-| PythonAnywhere Free | 套件與資源限制較多 |
-| Railway / Fly.io | 已無長期免費方案，或需綁信用卡 |
+| 平台 | 免費方案 | 對本專案的適合度 |
+|---|---|---|
+| Streamlit Community Cloud | 免信用卡、約 2.7 GB RAM、公開網址 | ✅ 本專案採用 |
+| Hugging Face Spaces（Docker） | 2026 年起免費帳號需 PRO | △ 需付費 |
+| Google Cloud Run | 有免費額度，但需綁信用卡 | △ 需信用卡 |
+| Render | 免費 Web Service 只有 512 MB RAM | ❌ 跑不動 PyTorch |
+| Vercel / Netlify | Serverless，不適合 PyTorch | ❌ 不適合 |
+| PythonAnywhere | 免費方案限制套件與資源 | ❌ 不適合 |
 
-以「免費、可跑 PyTorch、有公開網址」三個條件來看，Hugging Face Spaces 是目前最合適的選擇。
+---
+
+## 6. 指令速查
+
+```powershell
+# 本機跑 Streamlit 版
+streamlit run streamlit_app.py
+
+# 本機跑 Flask 版
+python app.py
+
+# 重新產生兩份簡報
+python training\build_simple_process_presentation.py
+python training\build_process_presentation.py
+
+# 部署（推上 GitHub 即自動重新部署）
+git add .
+git commit -m "更新內容"
+git push origin main
+```
