@@ -54,6 +54,7 @@ hf auth login
 ```powershell
 hf upload <你的帳號>/taiwan-coin-ai . . --repo-type space `
   --exclude ".git/*" `
+  --exclude ".gitignore" `
   --exclude ".venv/*" `
   --exclude "__pycache__/*" `
   --exclude "*.pptx" `
@@ -67,11 +68,19 @@ hf upload <你的帳號>/taiwan-coin-ai . . --repo-type space `
 
 > PowerShell 的反引號 `` ` `` 是換行符號；也可以整段貼成一行。
 > `README.md` 先排除，避免覆蓋 Space 的設定檔。
+> **一定要排除 `.gitignore`**：專案的 `.gitignore` 寫了 `*.pt`，若一起上傳，`hf upload` 會依它跳過模型檔。
 
 接著上傳 Space 專用的 README（包含 Docker 設定）：
 
 ```powershell
 hf upload <你的帳號>/taiwan-coin-ai deploy/huggingface/README.md README.md --repo-type space
+```
+
+最後**單獨上傳兩個模型檔**（`.gitignore` 會排除它們，所以不能只靠上面的整包上傳）：
+
+```powershell
+hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
+hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
 ```
 
 ---
@@ -101,6 +110,63 @@ https://<你的帳號>-taiwan-coin-ai.hf.space
 
 ---
 
+## 6. 把公開網址寫回簡報
+
+兩份簡報的網址是從程式產生的。拿到真正的 Space 網址後，打開這兩個檔案，把最上面的 `PUBLIC_URL` 改成實際網址：
+
+```text
+training/build_simple_process_presentation.py   ← 9 頁易讀版
+training/build_process_presentation.py          ← 13 頁完整版
+```
+
+```python
+PUBLIC_URL = "https://<你的帳號>-taiwan-coin-ai.hf.space"
+SPACE_URL = "https://huggingface.co/spaces/<你的帳號>/taiwan-coin-ai"
+```
+
+再重新產生簡報：
+
+```powershell
+python training\build_simple_process_presentation.py
+python training\build_process_presentation.py
+```
+
+> 簡報檔若被 PowerPoint 開著會無法覆寫，請先關閉 PowerPoint。
+
+---
+
+## 之後要更新網站（重新部署）
+
+```powershell
+# 1. 本機先確認網站可正常啟動
+python app.py
+
+# 2. 上傳更新後的程式（模型沒變就不用再傳 .pt）
+hf upload <你的帳號>/taiwan-coin-ai . . --repo-type space `
+  --exclude ".git/*" `
+  --exclude ".gitignore" `
+  --exclude ".venv/*" `
+  --exclude "__pycache__/*" `
+  --exclude "*.pptx" `
+  --exclude "ppt_assets/*" `
+  --exclude "training/*" `
+  --exclude "deploy/*" `
+  --exclude "database/*" `
+  --exclude "static/uploads/*" `
+  --exclude "README.md"
+
+# 3. Space 會自動重新 Build；到 Logs 頁面看進度即可
+```
+
+如果這次有重新訓練模型，記得補上：
+
+```powershell
+hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
+hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
+```
+
+---
+
 ## 本機 Docker 測試（可選）
 
 如果電腦有 Docker，可以先在本機確認映像檔沒問題：
@@ -120,9 +186,23 @@ docker run --rm -p 7860:7860 taiwan-coin-ai
 
 確認 Space 根目錄有 `best.pt`，且 `models/coin_classifier.pt` 存在。可以到 Space 的 **Files** 頁面檢查。
 
-### 用 git 上傳時模型不見了
+### 模型沒有上傳成功
 
-專案的 `.gitignore` 會排除 `*.pt`，請改用 `hf upload`，或強制加入：
+專案的 `.gitignore` 會排除 `*.pt`。`hf upload` 若連 `.gitignore` 一起上傳，也會依它跳過模型檔。請確認：
+
+1. 整包上傳時有加 `--exclude ".gitignore"`。
+2. 有單獨執行下面兩行：
+
+```powershell
+hf upload <你的帳號>/taiwan-coin-ai best.pt best.pt --repo-type space
+hf upload <你的帳號>/taiwan-coin-ai models/coin_classifier.pt models/coin_classifier.pt --repo-type space
+```
+
+若 Space 的 Files 頁面已存在 `.gitignore`，先把它刪除，再重新上傳模型。
+
+### 需要放進 git 版控時
+
+模型檔很大，預設不進 git；真的需要時才強制加入：
 
 ```powershell
 git add -f best.pt models/coin_classifier.pt
