@@ -40,3 +40,6 @@ static/uploads/results/*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# 7. Office 開啟檔案時產生的暫存鎖檔
+~$*
